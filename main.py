@@ -20,16 +20,23 @@ RECIPE = (
 )
 
 
-def main() -> None:
-    # Gate: the entry must be 1-600 characters of UTF-8 text, not only
-    # whitespace. Fail loudly instead of writing an invalid entry.
-    text = RECIPE
+def validate_entry(text: str) -> bytes:
+    """Gate: the entry must be 1-600 characters of UTF-8 text, not only
+    whitespace, and must contain no trailing newline. Returns the exact
+    UTF-8 bytes to write. Fail loudly instead of writing an invalid entry."""
     if not 1 <= len(text) <= 600 or not text.strip():
         raise ValueError(
             "entry must be 1-600 non-whitespace characters, got %d" % len(text)
         )
+    if text.endswith("\n"):
+        raise ValueError("entry must not end with a newline")
     data = text.encode("utf-8")
     data.decode("utf-8")  # raises if the bytes are not valid UTF-8
+    return data
+
+
+def main() -> None:
+    data = validate_entry(RECIPE)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "wb") as f:
         f.write(data)
